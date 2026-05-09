@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Complaint Form – Moustache Hospitality</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold:     #C9922A;
+      --gold-lt:  #F0C76A;
+      --gold-dk:  #8B6010;
+      --navy:     #1A2744;
+      --navy-md:  #253562;
+      --navy-lt:  #3A4F82;
+      --cream:    #FAF7F2;
+      --cream-dk: #EDE9E0;
+      --text:     #1C1C2E;
+      --muted:    #6B6B7B;
+      --red:      #C0392B;
+      --green:    #1E7E5B;
+      --green-lt: #D4EDDA;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      min-height: 100vh;
+      padding: 2.5rem 1rem 3rem;
+      perspective: 1200px;
+      background-image:
+        radial-gradient(ellipse at 20% 20%, rgba(201,146,42,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 80%, rgba(26,39,68,0.07) 0%, transparent 60%);
+    }
+
+    /* ── 3D Card ── */
+    .scene {
+      max-width: 700px;
+      margin: 0 auto;
+      transform-style: preserve-3d;
+      animation: floatIn 0.9s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    @keyframes floatIn {
+      from { opacity: 0; transform: rotateX(8deg) translateY(40px); }
+      to   { opacity: 1; transform: rotateX(0deg) translateY(0); }
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow:
+        0 2px 0 rgba(201,146,42,0.6),
+        0 6px 0 rgba(201,146,42,0.3),
+        0 12px 0 rgba(201,146,42,0.12),
+        0 24px 60px rgba(26,39,68,0.22),
+        0 4px 20px rgba(201,146,42,0.15);
+      transform: translateZ(0);
+      transition: box-shadow 0.3s ease, transform 0.3s ease;
+    }
+    .card:hover {
+      box-shadow:
+        0 2px 0 rgba(201,146,42,0.7),
+        0 8px 0 rgba(201,146,42,0.35),
+        0 18px 0 rgba(201,146,42,0.14),
+        0 36px 80px rgba(26,39,68,0.28),
+        0 8px 30px rgba(201,146,42,0.2);
+      transform: translateY(-4px);
+    }
+
+    /* ── Header ── */
+    .form-header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-md) 60%, #2D4A8A 100%);
+      padding: 2.2rem 2.2rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .form-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 18px,
+          rgba(201,146,42,0.04) 18px,
+          rgba(201,146,42,0.04) 36px
+        );
+    }
+    .form-header::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--gold-dk), var(--gold), var(--gold-lt), var(--gold), var(--gold-dk));
+    }
+    .header-icon {
+      width: 54px; height: 54px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-lt));
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 16px rgba(201,146,42,0.4), 0 2px 0 rgba(255,255,255,0.15) inset;
+      position: relative;
+    }
+    .org-label {
+      font-size: 11px;
+      color: rgba(255,255,255,0.65);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      font-weight: 500;
+      position: relative;
+    }
+    .form-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: #fff;
+      position: relative;
+      letter-spacing: 0.3px;
+    }
+    .form-subtitle {
+      font-size: 12px;
+      color: rgba(255,255,255,0.5);
+      margin-top: 6px;
+      position: relative;
+    }
+
+    /* ── Body ── */
+    .form-body { padding: 2rem 2.2rem 2.2rem; }
+
+    /* ── Section pills ── */
+    .section-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 1.6rem 0 1.1rem;
+    }
+    .section-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 16px;
+      border-radius: 20px;
+      white-space: nowrap;
+      letter-spacing: 0.4px;
+      position: relative;
+    }
+    .pill-navy {
+      background: var(--navy);
+      color: var(--gold-lt);
+      box-shadow: 0 3px 10px rgba(26,39,68,0.25), 0 1px 0 rgba(255,255,255,0.1) inset;
+    }
+    .pill-gold {
+      background: linear-gradient(135deg, var(--gold-dk), var(--gold));
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(201,146,42,0.3), 0 1px 0 rgba(255,255,255,0.2) inset;
+    }
+    .pill-green {
+      background: #1E4D35;
+      color: #7BCBA0;
+      box-shadow: 0 3px 10px rgba(30,77,53,0.25);
+    }
+    .section-line { flex: 1; height: 1px; background: var(--cream-dk); }
+
+    /* ── Grid ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .fg { display: flex; flex-direction: column; gap: 5px; }
+    .fg.full { grid-column: 1 / -1; }
+
+    /* ── Labels ── */
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy-md);
+      letter-spacing: 0.2px;
+    }
+    .req { color: var(--red); }
+
+    /* ── Inputs ── */
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 14px;
+      border: 1.5px solid #DDD8CF;
+      border-radius: 10px;
+      background: var(--cream);
+      color: var(--text);
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
+      box-shadow: 0 1px 3px rgba(26,39,68,0.06), 0 1px 0 #fff inset;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(201,146,42,0.15), 0 1px 0 #fff inset;
+    }
+    textarea { resize: vertical; min-height: 85px; }
+    input[readonly] { background: #F0EDE8; color: #999; cursor: not-allowed; }
+
+    /* ── Category sub-panel ── */
+    .cat-sub-details {
+      display: none;
+      margin-top: 10px;
+      padding: 14px 16px;
+      background: linear-gradient(135deg, #FBF6ED, #FDF9F3);
+      border: 1.5px solid #E8D9B5;
+      border-radius: 10px;
+      animation: fadeIn 0.2s ease;
+      box-shadow: 0 2px 8px rgba(201,146,42,0.1);
+    }
+    .cat-sub-details.show { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+    .cat-sub-details label { color: var(--gold-dk); }
+
+    .cat-tag {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .tag-office  { background: #EEF2FF; color: #3730A3; }
+    .tag-house   { background: #FEF3C7; color: #92400E; }
+    .tag-vendor  { background: #F0FDF4; color: #14532D; }
+    .tag-travel  { background: #FFF1F2; color: #881337; }
+    .tag-store   { background: #F5F3FF; color: #4C1D95; }
+    .tag-event   { background: #FDF2F8; color: #831843; }
+    .tag-facility{ background: #EFF6FF; color: #1E3A5F; }
+    .tag-other   { background: #F3F4F6; color: #444; }
+
+    /* ── Errors ── */
+    .err { font-size: 11px; color: var(--red); display: none; margin-top: 2px; }
+
+    /* ── Add-more btn ── */
+    .add-more-btn {
+      font-size: 12px;
+      color: var(--gold-dk);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 3px 0;
+      font-family: inherit;
+      font-weight: 500;
+    }
+    .add-more-btn:hover { text-decoration: underline; }
+
+    /* ── Buttons ── */
+    .btn-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 2rem;
+    }
+    .btn-reset {
+      padding: 11px 24px;
+      font-size: 14px;
+      border: 1.5px solid #DDD8CF;
+      border-radius: 10px;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+    .btn-reset:hover { background: var(--cream-dk); }
+    .btn-submit {
+      padding: 11px 30px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--navy), var(--navy-md));
+      color: var(--gold-lt);
+      cursor: pointer;
+      font-family: inherit;
+      letter-spacing: 0.3px;
+      box-shadow:
+        0 4px 14px rgba(26,39,68,0.3),
+        0 1px 0 rgba(255,255,255,0.1) inset,
+        0 -2px 0 rgba(0,0,0,0.15) inset;
+      transition: all 0.18s;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-submit::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 40%, rgba(201,146,42,0.15));
+    }
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(26,39,68,0.35);
+    }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* ── Success / Error boxes ── */
+    .success-box {
+      display: none;
+      background: var(--green-lt);
+      border: 1.5px solid #82C69A;
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin-top: 1.4rem;
+      text-align: center;
+    }
+    .ticket-id { font-weight: 700; font-size: 16px; color: var(--green); margin-bottom: 6px; }
+    .success-box p { font-size: 13px; color: #1C5A3A; line-height: 1.7; }
+    .error-box {
+      display: none;
+      background: #FCEBEB;
+      border: 1.5px solid #F09595;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-top: 1.4rem;
+      text-align: center;
+    }
+    .error-box p { font-size: 13px; color: #791F1F; line-height: 1.6; }
+
+    /* ── Spinner ── */
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid rgba(240,199,106,0.4);
+      border-top-color: var(--gold-lt);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10,15,30,0.55);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(3px);
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      padding: 1.8rem;
+      width: 330px;
+      box-shadow:
+        0 0 0 1px rgba(201,146,42,0.2),
+        0 8px 0 rgba(201,146,42,0.12),
+        0 20px 60px rgba(26,39,68,0.3);
+      animation: modalPop 0.25s cubic-bezier(0.22,1,0.36,1);
+    }
+    @keyframes modalPop { from { transform: scale(0.9) translateY(10px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 600; color: var(--navy); margin-bottom: 1rem; }
+    .modal input { margin-bottom: 14px; }
+    .modal-btns { display: flex; gap: 10px; justify-content: flex-end; }
+    .modal-cancel {
+      padding: 9px 18px; font-size: 13px;
+      border: 1.5px solid #DDD8CF; border-radius: 8px;
+      background: none; color: var(--muted); cursor: pointer; font-family: inherit;
+    }
+    .modal-add {
+      padding: 9px 20px; font-size: 13px; font-weight: 600;
+      border: none; border-radius: 8px;
+      background: linear-gradient(135deg, var(--navy), var(--navy-md));
+      color: var(--gold-lt); cursor: pointer; font-family: inherit;
+    }
+
+    /* ── Ticket ID watermark strip ── */
+    .ticket-strip {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-md) 100%);
+      height: 6px;
+    }
+
+    @media (max-width: 540px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .fg.full { grid-column: 1; }
+      .form-body { padding: 1.4rem 1.1rem 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="scene">
+  <div class="card">
+
+    <!-- TOP STRIP -->
+    <div class="ticket-strip"></div>
+
+    <!-- HEADER -->
+    <div class="form-header">
+      <div class="header-icon">🏢</div>
+      <p class="org-label">Moustache Hospitality &mdash; Admin Department</p>
+      <p class="form-title">Admin Complaint Form</p>
+      <p class="form-subtitle">Log an administrative issue or service request</p>
+    </div>
+
+    <!-- BODY -->
+    <div class="form-body">
+
+      <!-- EMPLOYEE DETAILS -->
+      <div class="section-row">
+        <span class="section-pill pill-navy">👤 Employee details</span>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="form-grid">
+        <div class="fg">
+          <label>Employee name <span class="req">*</span></label>
+          <input type="text" id="f-name" placeholder="e.g. Ananya Sharma">
+          <span class="err" id="e-name">Required field</span>
+        </div>
+
+        <div class="fg">
+          <label>Employee ID (if applicable)</label>
+          <input type="text" id="f-empid" placeholder="e.g. MH/ADM/2024/042">
+        </div>
+
+        <div class="fg">
+          <label>Mobile number <span class="req">*</span></label>
+          <input type="tel" id="f-mobile" placeholder="e.g. 9876543210" maxlength="10">
+          <span class="err" id="e-mobile">Enter valid 10-digit mobile number</span>
+        </div>
+
+        <div class="fg">
+          <label>Email address <span class="req">*</span></label>
+          <input type="email" id="f-email" placeholder="e.g. name@moustache.co.in">
+          <span class="err" id="e-email">Enter valid email address</span>
+        </div>
+
+        <div class="fg">
+          <label>Department <span class="req">*</span></label>
+          <select id="f-dept"><option value="">Select department</option></select>
+          <button class="add-more-btn" type="button" onclick="openModal('dept')">+ Add new department</button>
+          <span class="err" id="e-dept">Required field</span>
+        </div>
+
+        <div class="fg">
+          <label>Location <span class="req">*</span></label>
+          <select id="f-loc"><option value="">Select location</option></select>
+          <button class="add-more-btn" type="button" onclick="openModal('loc')">+ Add new location</button>
+          <span class="err" id="e-loc">Required field</span>
+        </div>
+      </div>
+
+      <!-- COMPLAINT DETAILS -->
+      <div class="section-row">
+        <span class="section-pill pill-gold">📋 Complaint details</span>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="form-grid">
+        <div class="fg full">
+          <label>Complaint category <span class="req">*</span></label>
+          <select id="f-cat" onchange="selectCat(this.value)">
+            <option value="">— Select complaint category —</option>
+            <optgroup label="🏢 Office & Workspace">
+              <option value="Office – Cleanliness / Housekeeping Issue">Cleanliness / Housekeeping Issue</option>
+              <option value="Office – Furniture Damaged / Missing">Furniture Damaged / Missing</option>
+              <option value="Office – AC / Heating Not Working">AC / Heating Not Working</option>
+              <option value="Office – Lighting / Electrical Issue">Lighting / Electrical Issue</option>
+              <option value="Office – Water / Drinking Water Issue">Water / Drinking Water Issue</option>
+              <option value="Office – Washroom / Hygiene Issue">Washroom / Hygiene Issue</option>
+            </optgroup>
+            <optgroup label="🏠 Facility & Maintenance">
+              <option value="Facility – Civil / Structural Repair Needed">Civil / Structural Repair Needed</option>
+              <option value="Facility – Plumbing Issue">Plumbing Issue</option>
+              <option value="Facility – Pest Control Required">Pest Control Required</option>
+              <option value="Facility – Lift / Elevator Issue">Lift / Elevator Issue</option>
+              <option value="Facility – Generator / Power Backup Issue">Generator / Power Backup Issue</option>
+              <option value="Facility – Security / CCTV Issue">Security / CCTV Issue</option>
+            </optgroup>
+            <optgroup label="🛒 Procurement & Stationery">
+              <option value="Store – Stationery Not Supplied">Stationery Not Supplied</option>
+              <option value="Store – Office Supplies Shortage">Office Supplies Shortage</option>
+              <option value="Store – Pantry / Kitchen Supply Issue">Pantry / Kitchen Supply Issue</option>
+              <option value="Store – Asset / Equipment Request">Asset / Equipment Request</option>
+              <option value="Store – Vendor Not Delivering">Vendor Not Delivering on Time</option>
+            </optgroup>
+            <optgroup label="🚗 Travel & Transport">
+              <option value="Travel – Vehicle Not Available">Vehicle Not Available</option>
+              <option value="Travel – Driver Issue">Driver / Chauffeur Issue</option>
+              <option value="Travel – Travel Booking Problem">Travel Booking Problem</option>
+              <option value="Travel – Cab / Reimbursement Issue">Cab / Reimbursement Issue</option>
+            </optgroup>
+            <optgroup label="📅 Events & Meetings">
+              <option value="Event – Meeting Room Not Available">Meeting Room Not Available</option>
+              <option value="Event – AV Equipment Issue in Meeting">AV / Projector Issue in Meeting</option>
+              <option value="Event – Event Setup Not Done">Event Setup Not Done</option>
+              <option value="Event – Catering / Refreshment Issue">Catering / Refreshment Issue</option>
+            </optgroup>
+            <optgroup label="📄 Documentation & Compliance">
+              <option value="Compliance – Document Not Processed">Document Not Processed on Time</option>
+              <option value="Compliance – ID Card / Access Card Issue">ID Card / Access Card Issue</option>
+              <option value="Compliance – Agreement / Contract Pending">Agreement / Contract Pending</option>
+              <option value="Compliance – Policy Clarification Needed">Policy Clarification Needed</option>
+            </optgroup>
+            <optgroup label="🔧 Other">
+              <option value="Other – Other Admin Issue">Other Admin Issue (describe below)</option>
+              <option value="__add_more__">➕ Add custom category...</option>
+            </optgroup>
+          </select>
+          <span class="err" id="e-cat">Please select a category</span>
+
+          <div class="cat-sub-details" id="cat-sub-details">
+            <span class="cat-tag" id="cat-tag-badge"></span>
+            <label>Additional details <span style="font-weight:400;color:#999;">(optional)</span></label>
+            <textarea id="f-cat-detail" placeholder="e.g. Which area? Since when? Any urgency?" style="margin-top:5px; background:#fff;"></textarea>
+          </div>
+        </div>
+
+        <div class="fg full">
+          <label>Complaint description <span class="req">*</span></label>
+          <textarea id="f-desc" placeholder="Describe the issue clearly so Admin team can act fast..."></textarea>
+          <span class="err" id="e-desc">Required field</span>
+        </div>
+
+        <div class="fg">
+          <label>Date of issue <span class="req">*</span></label>
+          <input type="date" id="f-date">
+          <span class="err" id="e-date">Required field</span>
+        </div>
+
+        <div class="fg">
+          <label>Time of issue <span class="req">*</span></label>
+          <input type="time" id="f-time">
+          <span class="err" id="e-time">Required field</span>
+        </div>
+      </div>
+
+      <!-- PRIORITY & ASSIGNMENT -->
+      <div class="section-row">
+        <span class="section-pill pill-green">⚡ Priority &amp; assignment</span>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="form-grid">
+        <div class="fg">
+          <label>Priority</label>
+          <select id="f-priority">
+            <option value="Normal">Normal</option>
+            <option value="High">High</option>
+            <option value="Urgent">Urgent</option>
+          </select>
+        </div>
+
+        <div class="fg">
+          <label>Assigned to</label>
+          <input type="text" value="Admin Team" readonly>
+        </div>
+
+        <div class="fg full">
+          <label>Additional remarks</label>
+          <input type="text" id="f-remarks" placeholder="Any extra info for Admin team...">
+        </div>
+      </div>
+
+      <!-- BUTTONS -->
+      <div class="btn-row">
+        <button class="btn-reset" type="button" onclick="resetForm()">Clear</button>
+        <button class="btn-submit" type="button" id="btn-submit" onclick="submitForm()">Submit complaint</button>
+      </div>
+
+      <!-- SUCCESS -->
+      <div class="success-box" id="success-box">
+        <p class="ticket-id" id="ticket-id"></p>
+        <p>Complaint submitted successfully.<br>
+           Confirmation email sent to <strong id="s-email"></strong>.<br>
+           Admin team has been notified. You will be contacted shortly.</p>
+      </div>
+
+      <!-- ERROR -->
+      <div class="error-box" id="error-box">
+        <p id="error-msg">Something went wrong. Please try again or contact Admin directly.</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <p class="modal-title" id="modal-title">Add new department</p>
+    <input type="text" id="modal-input" placeholder="Enter name...">
+    <div class="modal-btns">
+      <button class="modal-cancel" type="button" onclick="closeModal()">Cancel</button>
+      <button class="modal-add" type="button" onclick="saveModal()">Add</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ══════════════════════════════════════════════════════
+  //  CONFIGURATION — Apna Google Apps Script URL yahan paste karo
+  // ══════════════════════════════════════════════════════
+  const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx1YB8Tkk58fDBWZVa35aeSSr-j7Ice4zcCfJLNpMRLfXLTC6XW67PXG0_yqCK6MYHXYg/exec";
+  const ADMIN_EMAIL_DISPLAY = "ashish@moustachescapes.com";
+
+  // ── Data ──
+  const depts = ["Account","Admin","Revenue","B2C","Director's","F&B","GM","HR","IT","Management","Marketing","MIS","Sales","Stoke"];
+  const locs  = ["Moustache HQ","Moustache Jaipur","Moustache Rishikesh","Moustache Mussoorie","Select Rishikesh"];
+  let selectedCat = "";
+  let modalType   = "";
+
+  // ── Populate selects ──
+  function populateSelect(id, arr) {
+    const sel = document.getElementById(id);
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">Select...</option>' +
+      arr.map(v => `<option value="${v}"${v===cur?' selected':''}>${v}</option>`).join('');
+  }
+  populateSelect("f-dept", depts);
+  populateSelect("f-loc",  locs);
+  document.getElementById("f-date").value = new Date().toISOString().split("T")[0];
+  const now = new Date();
+  document.getElementById("f-time").value =
+    String(now.getHours()).padStart(2,'0') + ":" + String(now.getMinutes()).padStart(2,'0');
+
+  // ── Modal ──
+  function openModal(type) {
+    modalType = type;
+    document.getElementById("modal-title").textContent =
+      type === "dept" ? "Add new department" : "Add new location";
+    document.getElementById("modal-input").placeholder = "Enter name...";
+    document.getElementById("modal-input").value = "";
+    document.getElementById("modal-overlay").classList.add("open");
+    setTimeout(() => document.getElementById("modal-input").focus(), 50);
+  }
+  function closeModal() { document.getElementById("modal-overlay").classList.remove("open"); }
+  function saveModal() {
+    const v = document.getElementById("modal-input").value.trim();
+    if (!v) return;
+    if (modalType === "dept") {
+      if (!depts.includes(v)) { depts.push(v); depts.sort(); }
+      populateSelect("f-dept", depts);
+      document.getElementById("f-dept").value = v;
+    } else if (modalType === "loc") {
+      if (!locs.includes(v)) locs.push(v);
+      populateSelect("f-loc", locs);
+      document.getElementById("f-loc").value = v;
+    } else if (modalType === "cat") {
+      const catSel    = document.getElementById("f-cat");
+      const customVal = "Other – " + v;
+      const exists    = Array.from(catSel.options).some(o => o.value === customVal);
+      if (!exists) {
+        const newOpt    = new Option(v, customVal);
+        const lastGroup = catSel.querySelector('optgroup:last-of-type');
+        const addMoreOpt= Array.from(lastGroup.options).find(o => o.value === "__add_more__");
+        lastGroup.insertBefore(newOpt, addMoreOpt);
+      }
+      catSel.value = customVal;
+      selectCat(customVal);
+    }
+    closeModal();
+  }
+  document.getElementById("modal-input").addEventListener("keydown", e => { if (e.key === "Enter") saveModal(); });
+
+  // ── Category ──
+  const catTagMap = {
+    "Office":      { label: "🏢 Office",      cls: "tag-office" },
+    "Facility":    { label: "🏠 Facility",    cls: "tag-facility" },
+    "Store":       { label: "🛒 Store",       cls: "tag-store" },
+    "Travel":      { label: "🚗 Travel",      cls: "tag-travel" },
+    "Event":       { label: "📅 Event",       cls: "tag-event" },
+    "Compliance":  { label: "📄 Compliance",  cls: "tag-vendor" },
+    "Other":       { label: "🔧 Other",       cls: "tag-other" },
+  };
+
+  function selectCat(val) {
+    if (val === "__add_more__") {
+      document.getElementById("f-cat").value = "";
+      openCatModal();
+      return;
+    }
+    selectedCat = val;
+    document.getElementById("e-cat").style.display = "none";
+    const sub   = document.getElementById("cat-sub-details");
+    const badge = document.getElementById("cat-tag-badge");
+    if (val) {
+      const prefix  = val.split("–")[0].trim().split(" – ")[0].trim();
+      const tagInfo = catTagMap[prefix] || { label: "🔧 " + prefix, cls: "tag-other" };
+      badge.textContent = tagInfo.label;
+      badge.className   = "cat-tag " + tagInfo.cls;
+      sub.classList.add("show");
+    } else {
+      sub.classList.remove("show");
+    }
+  }
+
+  function openCatModal() {
+    modalType = "cat";
+    document.getElementById("modal-title").textContent = "Add custom category";
+    document.getElementById("modal-input").placeholder = "e.g. Parking Issue";
+    document.getElementById("modal-input").value = "";
+    document.getElementById("modal-overlay").classList.add("open");
+    setTimeout(() => document.getElementById("modal-input").focus(), 50);
+  }
+
+  // ── Helpers ──
+  function showErr(id) { document.getElementById(id).style.display = "block"; }
+  function hideErr(id) { document.getElementById(id).style.display = "none"; }
+  function g(id)       { return document.getElementById(id).value.trim(); }
+
+  // ── Validate ──
+  function validate() {
+    let ok = true;
+    if (!g("f-name"))                                       { showErr("e-name");   ok = false; } else hideErr("e-name");
+    if (!/^\d{10}$/.test(g("f-mobile")))                   { showErr("e-mobile"); ok = false; } else hideErr("e-mobile");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g("f-email"))) { showErr("e-email");  ok = false; } else hideErr("e-email");
+    if (!g("f-dept"))                                       { showErr("e-dept");   ok = false; } else hideErr("e-dept");
+    if (!g("f-loc"))                                        { showErr("e-loc");    ok = false; } else hideErr("e-loc");
+    if (!selectedCat)                                       { showErr("e-cat");    ok = false; } else hideErr("e-cat");
+    if (!g("f-desc"))                                       { showErr("e-desc");   ok = false; } else hideErr("e-desc");
+    if (!g("f-date"))                                       { showErr("e-date");   ok = false; } else hideErr("e-date");
+    if (!g("f-time"))                                       { showErr("e-time");   ok = false; } else hideErr("e-time");
+    return ok;
+  }
+
+  // ── Submit ──
+  async function submitForm() {
+    document.getElementById("success-box").style.display = "none";
+    document.getElementById("error-box").style.display   = "none";
+    if (!validate()) return;
+
+    const btn = document.getElementById("btn-submit");
+    btn.disabled  = true;
+    btn.innerHTML = '<span class="spinner"></span>Submitting...';
+
+    const d      = new Date();
+    const dateStr = d.getFullYear().toString() +
+      String(d.getMonth()+1).padStart(2,'0') +
+      String(d.getDate()).padStart(2,'0');
+    const ticketId = "ADM-" + dateStr + "-" + Date.now().toString().slice(-4);
+
+    const payload = {
+      ticket_id      : ticketId,
+      employee_name  : g("f-name"),
+      employee_id    : g("f-empid") || "N/A",
+      mobile         : g("f-mobile"),
+      employee_email : g("f-email"),
+      department     : g("f-dept"),
+      location       : g("f-loc"),
+      category       : selectedCat,
+      category_detail: document.getElementById("f-cat-detail").value.trim() || "N/A",
+      description    : g("f-desc"),
+      date           : g("f-date"),
+      time           : g("f-time"),
+      priority       : g("f-priority"),
+      remarks        : g("f-remarks") || "None",
+    };
+
+    try {
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method : "POST",
+        mode   : "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body   : JSON.stringify(payload),
+      });
+
+      document.getElementById("ticket-id").textContent = "✅ Ticket ID: " + ticketId;
+      document.getElementById("s-email").textContent   = g("f-email");
+      document.getElementById("success-box").style.display = "block";
+      document.getElementById("success-box").scrollIntoView({ behavior: "smooth" });
+
+    } catch (err) {
+      console.error(err);
+      document.getElementById("error-msg").textContent =
+        "⚠️ Network error. Internet connection check karein ya Admin ko seedha contact karein: " + ADMIN_EMAIL_DISPLAY;
+      document.getElementById("error-box").style.display = "block";
+    } finally {
+      btn.disabled  = false;
+      btn.innerHTML = "Submit complaint";
+    }
+  }
+
+  // ── Reset ──
+  function resetForm() {
+    ["f-name","f-empid","f-mobile","f-email","f-desc","f-remarks","f-cat-detail"]
+      .forEach(id => document.getElementById(id).value = "");
+    ["f-dept","f-loc","f-priority","f-cat"].forEach(id => document.getElementById(id).selectedIndex = 0);
+    document.getElementById("f-date").value = new Date().toISOString().split("T")[0];
+    const n = new Date();
+    document.getElementById("f-time").value =
+      String(n.getHours()).padStart(2,'0') + ":" + String(n.getMinutes()).padStart(2,'0');
+    selectedCat = "";
+    document.getElementById("cat-sub-details").classList.remove("show");
+    document.querySelectorAll(".err").forEach(e => e.style.display = "none");
+    document.getElementById("success-box").style.display = "none";
+    document.getElementById("error-box").style.display   = "none";
+  }
+</script>
+
+</body>
+</html>
